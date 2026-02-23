@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Black Screen English - Vocabulary</title>
+  <link rel="stylesheet" href="vocab-styles.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════ DASHBOARD ═══════════════════════════ -->
+<div id="screen-dashboard" class="screen active">
+  <header class="dash-header">
+    <div class="dash-brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>Black Screen English</h1>
+        <p>Vocabulary Mastery</p>
+      </div>
+    </div>
+    <div class="dash-stats">
+      <div class="stat-item"><span id="stat-done">0/0</span><label>Lessons</label></div>
+      <div class="stat-item"><span id="stat-words">0</span><label>Words</label></div>
+      <div class="stat-item"><span id="stat-avg">--</span><label>Avg Score</label></div>
+    </div>
+  </header>
+
+  <div class="dash-actions">
+    <button id="review-btn" class="btn-review" onclick="startReview()">
+      Review Mistakes &nbsp;<span class="review-badge" id="review-count">0</span>
+    </button>
+    <button class="btn-index" onclick="showIndex()">&#128269; Index &amp; Search</button>
+  </div>
+
+  <div id="lessons-grid" class="lessons-grid"></div>
+</div>
+
+<!-- ═══════════════════════════ INDEX / SEARCH ═══════════════════════════ -->
+<div id="screen-index" class="screen">
+  <header class="top-bar">
+    <button class="btn-back" onclick="backToDashboard()">&#8592; Lessons</button>
+    <div class="top-bar-mid">
+      <h2>Index &amp; Search</h2>
+      <span id="index-count" class="counter"></span>
+    </div>
+    <span></span>
+  </header>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="search-icon">&#128269;</span>
+      <input
+        id="search-input"
+        type="text"
+        placeholder="Search words or topics…"
+        autocomplete="off"
+        oninput="onSearchInput()"
+      />
+      <button id="search-clear" class="search-clear hidden" onclick="clearSearch()">&#10005;</button>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('A-F', this)">A – F</button>
+      <button class="filter-btn" onclick="setFilter('G-L', this)">G – L</button>
+      <button class="filter-btn" onclick="setFilter('M-R', this)">M – R</button>
+      <button class="filter-btn" onclick="setFilter('S-Z', this)">S – Z</button>
+    </div>
+  </div>
+
+  <div id="index-list" class="index-list"></div>
+</div>
+
+<!-- Word detail overlay -->
+<div id="word-overlay" class="word-overlay hidden" onclick="closeOverlay(event)">
+  <div class="word-detail">
+    <button class="overlay-close" onclick="closeWordDetail()">&#10005;</button>
+    <img id="ov-img" src="" alt="" class="ov-img" />
+    <p id="ov-word" class="ov-word"></p>
+    <p id="ov-topic" class="ov-topic"></p>
+    <button class="btn-primary ov-speak" onclick="speak(document.getElementById('ov-word').textContent)">&#128266; Pronounce</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ FLASHCARD ═══════════════════════════ -->
+<div id="screen-flashcard" class="screen">
+  <header class="top-bar">
+    <button class="btn-back" onclick="backToDashboard()">&#8592; Lessons</button>
+    <div class="top-bar-mid">
+      <h2 id="fc-topic"></h2>
+      <span id="fc-counter" class="counter"></span>
+    </div>
+    <button class="btn-icon" onclick="speakCurrent()" title="Pronounce">&#128266;</button>
+  </header>
+
+  <div class="fc-progress-wrap">
+    <div class="fc-progress-bar"><div id="fc-bar-fill" class="fc-bar-fill"></div></div>
+    <span id="fc-seen" class="fc-seen-label"></span>
+  </div>
+
+  <div class="fc-area">
+    <div class="card" id="fc-card" onclick="flipCard()">
+      <div class="card-inner" id="fc-card-inner">
+        <div class="card-front">
+          <img id="fc-img" src="" alt="" />
+          <p class="tap-hint">Tap to reveal word</p>
+        </div>
+        <div class="card-back">
+          <p id="fc-word"></p>
+          <button class="btn-speak-word" onclick="event.stopPropagation(); speakCurrent()">&#128266; Pronounce</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fc-nav">
+    <button class="btn-nav" onclick="fcPrev()">&#8592; Prev</button>
+    <button class="btn-nav btn-nav-quiz" onclick="proceedToQuiz()">Take Quiz &#8594;</button>
+    <button class="btn-nav" onclick="fcNext()">Next &#8594;</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════ QUIZ ════════════════════════════ -->
+<div id="screen-quiz" class="screen">
+  <header class="top-bar">
+    <button class="btn-back" onclick="backToDashboard()">&#8592; Lessons</button>
+    <div class="top-bar-mid">
+      <h2 id="quiz-topic"></h2>
+      <span id="quiz-counter" class="counter"></span>
+    </div>
+    <span id="quiz-score" class="score-chip"></span>
+  </header>
+
+  <div class="quiz-area">
+    <div class="quiz-img-wrap">
+      <img id="quiz-img" src="" alt="" class="quiz-img" />
+    </div>
+    <div id="quiz-opts" class="quiz-opts"></div>
+    <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+    <button id="quiz-next-btn" class="btn-primary hidden" onclick="quizNext()">Next &#8594;</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════ RESULTS ════════════════════════════ -->
+<div id="screen-results" class="screen">
+  <div class="results-wrap">
+    <div id="res-icon" class="res-icon"></div>
+    <h2 id="res-heading"></h2>
+    <p id="res-score" class="res-score"></p>
+    <div id="res-mistakes" class="res-mistakes hidden"></div>
+    <div class="res-btns">
+      <button class="btn-primary" onclick="retryQuiz()">Retry Quiz</button>
+      <button class="btn-secondary" onclick="backToDashboard()">Back to Lessons</button>
+    </div>
+  </div>
+</div>
+
+<script src="vocab-data.js"></script>
+<script src="vocab-app.js"></script>
+</body>
+</html>
